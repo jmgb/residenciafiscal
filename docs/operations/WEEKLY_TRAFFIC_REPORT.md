@@ -237,6 +237,16 @@ Si el envío falla, el runner intenta un segundo mensaje de aviso con el
 intérprete del sistema, para que un entorno de `uv` roto no deje el fallo en
 silencio.
 
+La consulta HogQL a PostHog se lanza en **modo asíncrono** (`refresh:
+"force_async"`) y se sondea cada 3 segundos, con un plazo de 300 segundos que
+cabe en el `TimeoutStartSec=600` de la unit. El modo síncrono corta las
+consultas a los ~10 segundos, y el filtro de automatización evaluado sobre todo
+el histórico de recurrencia ya los supera: su coste crece con el rango de fechas
+(`$virt_is_bot` es una propiedad virtual), no con el número de eventos. El lunes
+2026-12-07 el informe no salió por un 504 `query_timeout`. Reintentar no sirve:
+tras tres timeouts seguidos PostHog bloquea la misma consulta unos minutos. En
+asíncrono, la misma consulta termina en ~16 segundos sin cambiar su semántica.
+
 ## Histórico y privacidad
 
 Cada ejecución escribe `reports/weekly_ga4_telegram/<fecha>.json` y actualiza

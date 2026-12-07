@@ -145,6 +145,85 @@ class ConsultaPostHogTests(unittest.TestCase):
         self.assertEqual(traffic.previous, periodo(pageviews=0, users=0, returning_users=0))
 
 
+class ConsultaAsincronaPostHogTests(unittest.TestCase):
+    """La consulta síncrona agotaba el tiempo máximo de PostHog (2026-12-07).
+
+    El filtro de automatización sobre todo el histórico supera los ~10 s del
+    modo síncrono; en modo asíncrono la misma consulta termina en ~16 s.
+    """
+
+    ENV = {
+        "POSTHOG_QUERY_HOST": "https://eu.posthog.com",
+        "POSTHOG_PROJECT_ID": "1",
+        "POSTHOG_PERSONAL_API_KEY": "phx_test",
+    }
+    WINDOW = MODULE.DateWindow(dt.date(2026, 11, 30), dt.date(2026, 12, 6))
+
+    @staticmethod
+    def respuesta(body: dict):
+        response = unittest.mock.MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps(body).encode()
+        return response
+
+    def setUp(self):
+        # `env_value` da prioridad al entorno del proceso: fijarlo aísla el test.
+        patcher = unittest.mock.patch.dict(MODULE.os.environ, self.ENV)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def pendiente(self):
+        return self.respuesta({"query_status": {"id": "q1", "complete": False}})
+
+    def completa(self, **status):
+        return self.respuesta({"query_status": {"id": "q1", "complete": True, **status}})
+
+    def test_lanza_en_asincrono_y_sondea_hasta_tener_las_filas(self):
+        side_effects = [
+            self.pendiente(),
+            self.pendiente(),
+            self.completa(results={"results": [["current", 2, 1, 5]]}),
+        ]
+        with (
+            unittest.mock.patch.object(
+                MODULE.urllib.request, "urlopen", side_effect=side_effects
+            ) as urlopen,
+            unittest.mock.patch.object(MODULE.time, "sleep"),
+        ):
+            traffic = MODULE.fetch_posthog_traffic(self.ENV, self.WINDOW, self.WINDOW)
+
+        self.assertEqual(traffic.current, periodo(pageviews=5, users=2, returning_users=1))
+        launch = urlopen.call_args_list[0].args[0]
+        self.assertEqual(launch.get_method(), "POST")
+        self.assertEqual(json.loads(launch.data)["refresh"], "force_async")
+        poll = urlopen.call_args_list[1].args[0]
+        self.assertEqual(poll.get_method(), "GET")
+        self.assertEqual(poll.full_url, "https://eu.posthog.com/api/projects/1/query/q1/")
+
+    def test_un_error_de_la_consulta_falla_con_su_mensaje(self):
+        side_effects = [
+            self.pendiente(),
+            self.completa(error=True, error_message="Query has hit the max execution time"),
+        ]
+        with (
+            unittest.mock.patch.object(MODULE.urllib.request, "urlopen", side_effect=side_effects),
+            unittest.mock.patch.object(MODULE.time, "sleep"),
+            self.assertRaisesRegex(RuntimeError, "max execution time"),
+        ):
+            MODULE.fetch_posthog_traffic(self.ENV, self.WINDOW, self.WINDOW)
+
+    def test_si_no_termina_antes_del_plazo_falla_sin_colgar_el_job(self):
+        reloj = iter(range(0, 10_000, 100))
+        with (
+            unittest.mock.patch.object(
+                MODULE.urllib.request, "urlopen", side_effect=lambda *a, **k: self.pendiente()
+            ),
+            unittest.mock.patch.object(MODULE.time, "sleep"),
+            unittest.mock.patch.object(MODULE.time, "monotonic", side_effect=lambda: next(reloj)),
+            self.assertRaisesRegex(RuntimeError, "no completó"),
+        ):
+            MODULE.fetch_posthog_traffic(self.ENV, self.WINDOW, self.WINDOW)
+
+
 class LecturaGa4Tests(unittest.TestCase):
     """GA4 devuelve el desglose new/returning por separado del total.
 

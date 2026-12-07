@@ -22,6 +22,7 @@ import os
 import pathlib
 import sys
 import tempfile
+import time
 import urllib.request
 
 try:
@@ -40,6 +41,11 @@ SERVICE_NAME = "residenciafiscal-weekly-ga4-telegram.service"
 DEFAULT_HISTORY_DIR = PROJECT_DIR / "reports" / "weekly_ga4_telegram"
 POSTHOG_TRAFFIC_HOST = "residenciafiscal.org"
 POSTHOG_QUERY_TIMEOUT_SECONDS = 90
+#: El filtro de automatización sobre todo el histórico supera el tiempo máximo
+#: del modo síncrono de PostHog (~10 s; 504 `query_timeout` el 2026-12-07). En
+#: modo asíncrono la misma consulta termina; el plazo cabe en TimeoutStartSec=600.
+POSTHOG_ASYNC_DEADLINE_SECONDS = 300
+POSTHOG_POLL_INTERVAL_SECONDS = 3
 POSTHOG_AUTOMATION_FILTER = (
     "(empty(coalesce(properties.$raw_user_agent, '')) OR "
     "NOT coalesce(properties.$virt_is_bot, false))"
@@ -272,18 +278,38 @@ def fetch_posthog_traffic(
 
     traffic_host = env_value(env, "POSTHOG_TRAFFIC_HOST") or POSTHOG_TRAFFIC_HOST
     query = build_posthog_query(traffic_host, current, previous)
-    payload = json.dumps({"query": {"kind": "HogQLQuery", "query": query}}).encode()
+    query_url = f"{query_host.rstrip('/')}/api/projects/{project_id}/query/"
+    rows = run_posthog_async_query(query_url, api_key, query)
+    return parse_posthog_rows(rows, traffic_host)
+
+
+def posthog_api_call(url: str, api_key: str, payload: dict[str, Any] | None = None) -> Any:
     request = urllib.request.Request(
-        f"{query_host.rstrip('/')}/api/projects/{project_id}/query/",
-        data=payload,
+        url,
+        data=None if payload is None else json.dumps(payload).encode(),
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        method="POST",
+        method="GET" if payload is None else "POST",
     )
     with urllib.request.urlopen(request, timeout=POSTHOG_QUERY_TIMEOUT_SECONDS) as response:
-        result = json.loads(response.read().decode("utf-8"))
-    if result.get("error"):
-        raise RuntimeError(f"PostHog devolvió error: {result['error']}")
-    return parse_posthog_rows(result.get("results", []), traffic_host)
+        return json.loads(response.read().decode("utf-8"))
+
+
+def run_posthog_async_query(query_url: str, api_key: str, query: str) -> list[Any]:
+    """Lanza la consulta HogQL en asíncrono y sondea hasta tener las filas."""
+    payload = {"query": {"kind": "HogQLQuery", "query": query}, "refresh": "force_async"}
+    status = posthog_api_call(query_url, api_key, payload)["query_status"]
+    deadline = time.monotonic() + POSTHOG_ASYNC_DEADLINE_SECONDS
+    while not status.get("complete"):
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                f"PostHog no completó la consulta en {POSTHOG_ASYNC_DEADLINE_SECONDS} s"
+            )
+        time.sleep(POSTHOG_POLL_INTERVAL_SECONDS)
+        status = posthog_api_call(f"{query_url}{status['id']}/", api_key)["query_status"]
+    if status.get("error"):
+        detail = status.get("error_message") or status.get("error_code") or "sin detalle"
+        raise RuntimeError(f"PostHog devolvió error: {detail}")
+    return list((status.get("results") or {}).get("results") or [])
 
 
 # ---------------------------------------------------------------------------
