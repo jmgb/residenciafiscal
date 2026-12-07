@@ -285,3 +285,17 @@ credenciales e histórico. Dry-run real correcto, sin escritura de histórico ni
 envío. Timer intacto para el 23-11 a las 09:10 Madrid, con supervisor existente.
 Recibo: `/var/lib/posthog-traffic-policy/deployments/20261116/`. Rollback con servicio inactivo: retirar solo ese
 drop-in nuevo y hacer `daemon-reload`; conservar las releases y el histórico.
+
+### Promoción del 2026-12-07
+
+Código publicado `33ba0a9` (consulta PostHog asíncrona), runtime
+`/usr/local/libexec/residenciafiscal-weekly-traffic/33ba0a92c357c916163c7c99e09ffc435acfc213`.
+Solo cambia `scripts/weekly_ga4_telegram.py`; el runner es idéntico al de
+`96cb5b9`. Dry-run real correcto desde la release nueva (20 s), después se
+actualizó únicamente `60-traffic-release.conf` y se hizo `daemon-reload`. La
+ejecución manual del mismo día terminó con `Result=success`, envió el informe
+del 2026-12-07 y escribió su histórico. Timer intacto para el 14-12 a las 09:10.
+Recibo con el drop-in anterior y el nuevo:
+`/var/lib/posthog-traffic-policy/deployments/20261207/`. Rollback: restaurar
+`60-traffic-release.conf.before` de ese recibo y hacer `daemon-reload`; la
+release `96cb5b9` se conserva.
