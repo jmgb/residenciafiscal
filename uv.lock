@@ -767,14 +767,14 @@ wheels = [
 
 [[package]]
 name = "neutral-llm-gateway"
-version = "0.25.0"
+version = "0.26.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d2/64/901d8a4b1f61be19996dce578b8cef5999a2788a3087d1e6f83692ac8203/neutral_llm_gateway-0.25.0.tar.gz", hash = "sha256:4302e599030727d4e3711cb1ed61b179529ed8671f3013739fe0936fd32c5a6a", size = 333254, upload-time = "2026-11-21T09:23:32.315Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/47/0c/ba1959154d4d21bb065246d654e11192004374e0d65a235905140f5a92f7/neutral_llm_gateway-0.26.0.tar.gz", hash = "sha256:6bcdb54f4cca6eab203106e4843d50f366dd8567626809f038be7b4d605ea1c2", size = 334224, upload-time = "2026-12-20T12:34:43.834Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dc/5a/5ffcec9c3eb84439da9b39ef5d2347bc64d977556fbfc78cfebd27392079/neutral_llm_gateway-0.25.0-py3-none-any.whl", hash = "sha256:16ef517109c81b86a6d6fe1b1e74a57f21f32f7b19c7a8ac096e4053c669617a", size = 124522, upload-time = "2026-11-21T09:23:30.735Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/e2/cd687b20220196d604caf36fee45920420cd44618da696dc3539f04cc3bd/neutral_llm_gateway-0.26.0-py3-none-any.whl", hash = "sha256:4daf6fe2e6f8aee1c3969028dd28f7d8e8b9b7c96261c5363160010a057a9c92", size = 124718, upload-time = "2026-12-20T12:34:42.499Z" },
 ]
 
 [package.optional-dependencies]
@@ -1161,7 +1161,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.141.1,<1.0.0" },
     { name = "google-genai", specifier = ">=2.20.0,<3.0.0" },
     { name = "httpx2", specifier = ">=2.12.0,<3.0.0" },
-    { name = "neutral-llm-gateway", extras = ["gemini", "groq", "openai", "openrouter"], specifier = "==0.25.0" },
+    { name = "neutral-llm-gateway", extras = ["gemini", "groq", "openai", "openrouter"], specifier = "==0.26.0" },
     { name = "pydantic", specifier = ">=2.13.4,<3.0.0" },
     { name = "pypdf", specifier = "==6.21.4" },
     { name = "python-dotenv", specifier = ">=1.2.3,<2.0.0" },
