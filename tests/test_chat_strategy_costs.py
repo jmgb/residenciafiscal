@@ -5,7 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 
 
-def test_coste_gemini_4_hydrogen_usa_su_tarifa_versionada() -> None:
+def test_coste_gemini_helium_usa_su_tarifa_versionada() -> None:
     from chat_strategy_costs import PRICING_VERSION, GeminiUsage, calculate_gemini_file_search_cost
 
     cost = calculate_gemini_file_search_cost(
@@ -15,7 +15,7 @@ def test_coste_gemini_4_hydrogen_usa_su_tarifa_versionada() -> None:
             output_tokens=631,
             usage_complete=True,
         ),
-        model="gemini-4-hydrogen",
+        model="gemini-helium",
     )
 
     assert cost.currency == "USD"

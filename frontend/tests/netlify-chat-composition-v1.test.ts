@@ -85,10 +85,10 @@ describe('composition root de la Function con Supabase', () => {
     expect(dependencies.enabled).toBe(true);
   });
 
-  it('acepta Hydrogen como modelo File Search explícito', () => {
+  it('acepta Helium como modelo File Search explícito', () => {
     const dependencies = createProductionDependencies({
       ...environment,
-      CHAT_FILE_SEARCH_MODEL: 'gemini-4-hydrogen',
+      CHAT_FILE_SEARCH_MODEL: 'gemini-helium',
     });
 
     expect(dependencies.enabled).toBe(true);

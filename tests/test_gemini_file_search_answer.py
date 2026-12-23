@@ -230,7 +230,7 @@ async def test_coste_es_estimado_si_usage_omite_tokens_de_documentos_recuperados
     assert result.cost.measurement == "ESTIMATED"
 
 
-async def test_permite_promocion_manual_explicita_a_gemini_4_hydrogen(
+async def test_permite_promocion_manual_explicita_a_gemini_helium(
     tmp_path: Path,
 ) -> None:
     from gemini_file_search_answer import GeminiFileSearchResponder
@@ -239,20 +239,20 @@ async def test_permite_promocion_manual_explicita_a_gemini_4_hydrogen(
     response = _interaction(
         {"status": "abstención", "answer": "", "limits": ["Sin cobertura."]},
         [],
-        model="gemini-4-hydrogen",
+        model="gemini-helium",
     )
     client = FakeGoogleClient(response)
     responder = GeminiFileSearchResponder(
         gateway=GoogleGenAIFileSearchGateway(client),
         store_name="fileSearchStores/f0",
         verbatim_artifacts={},
-        model="gemini-4-hydrogen",
+        model="gemini-helium",
     )
 
     result = await responder.answer("Pregunta", request_id="req-promotion")
 
-    assert result.model == "gemini-4-hydrogen"
-    assert client.interactions.requests[0]["model"] == "gemini-4-hydrogen"
+    assert result.model == "gemini-helium"
+    assert client.interactions.requests[0]["model"] == "gemini-helium"
 
 
 async def test_reintenta_una_vez_si_la_respuesta_sustantiva_no_tiene_cita_verificable(

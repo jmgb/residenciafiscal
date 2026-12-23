@@ -126,9 +126,7 @@ export const createProductionDependencies = (
   const enabledStrategyIds = resolveEnabledStrategyIds(environment);
   const structuredEnabled = enabledStrategyIds.includes('current_structured');
   const fileSearchEnabled = enabledStrategyIds.includes('gemini_file_search');
-  const validFileSearchModel = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'].includes(
-    fileSearchModel
-  );
+  const validFileSearchModel = ['gemini-3.5-flash-lite', 'gemini-helium'].includes(fileSearchModel);
   const needsStructuredConfiguration = structuredEnabled || !masterEnabled;
   const needsFileSearchConfiguration = fileSearchEnabled || !masterEnabled;
   const missingConfiguration = [
