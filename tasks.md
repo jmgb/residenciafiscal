@@ -28,4 +28,5 @@ El backlog de producto, SEO y sus bloqueos sigue en
 
 ## Mantenimiento periódico
 
+- 👤 **P2 · Decidir la subida de `pypdf` 6.21.4 a 7.2.0 (alertas Dependabot 98 y 99, agotamiento de memoria con PDF manipulados)** (2026-12-23). Con 7.2.0, `make validate-verbatim-corpus` falla: cambian 102 de las 1.312 páginas (54 de 106 documentos), solo en espacios. Riesgo bajo: `pypdf` solo lee resoluciones oficiales y sin conexión ([motivo](docs/jurisprudence/VERBATIM_CORPUS.md#versión-del-extractor)). Opciones: regenerar el corpus y sus hashes, o descartar las alertas con ese motivo. **Cierre:** alertas 98 y 99 cerradas y corpus validado.
 - [ ] **Rotar secretos de alto impacto cada 90 días (próxima: 2027-02-03).** Alcance en este repo: Supabase, R2, Cloudflare. El resto, una vez al año o tras un incidente. Al terminar, mover la fecha 90 días. Excepción: un secreto expuesto en un sitio público o a terceros (repo, Sentry, email, servicio externo) o invalidado se rota en el momento; una aparición en la transcripción local de una sesión espera al calendario.
