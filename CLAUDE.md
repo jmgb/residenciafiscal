@@ -239,7 +239,7 @@ Solo España tiene corpus, y abrir un país exige un especialista que valide. Al
 
 ## 🔍 Cross-review con Codex (segundo par de ojos)
 
-Revisión manual **opcional** con `/codex:review --wait --model gpt-6.2-sol`: no es un requisito de commit ni un gate automático. Sugiérela al usuario antes de pedir push cuando el cambio sea una feature nueva, un refactor multi-archivo, lógica crítica/seguridad/auth, infra/deploy o migraciones DB; no para typos, comentarios, logging, formateo o cambios de una línea. En features con commits incrementales, una sola review al cerrar con `--scope branch --base main`; si hay hallazgos serios, `/codex:rescue --resume "aplica los fixes propuestos"` antes del commit de cierre.
+Revisión manual **opcional** con `/codex:review --wait --model <modelo de código>`: no es un requisito de commit ni un gate automático. Sugiérela al usuario antes de pedir push cuando el cambio sea una feature nueva, un refactor multi-archivo, lógica crítica/seguridad/auth, infra/deploy o migraciones DB; no para typos, comentarios, logging, formateo o cambios de una línea. En features con commits incrementales, una sola review al cerrar con `--scope branch --base main`; si hay hallazgos serios, `/codex:rescue --resume "aplica los fixes propuestos"` antes del commit de cierre.
 
 ## Reglas transversales
 
@@ -251,9 +251,3 @@ Revisión manual **opcional** con `/codex:review --wait --model gpt-6.2-sol`: no
 ## Secretos
 
 Leer o ver un secreto en una sesión no obliga a rotarlo. Se rotan cada 90 días para minimizar riesgos, salvo que se expongan en un sitio público o a terceros o queden invalidados: entonces, en el momento.
-
-## Modelos para revisiones
-
-Para revisar planes, usa **GPT‑6.3 Astra** (`gpt-6.3-astra`), incluso si consultas código para contrastar el plan.
-Para revisar código, usa **GPT‑6.2 Sol** (`gpt-6.2-sol`). Sol también revisa contenido y documentación que no sean planes.
-Aplica la misma selección en cada reintento y a los subagentes revisores.
