@@ -24,7 +24,7 @@ dependencies = [
     # se generaron y la validación reextrae con la instalada exigiendo el mismo texto
     # página a página. Antes de subirlo, revalidar todo el corpus
     # (docs/jurisprudence/VERBATIM_CORPUS.md §Versión del extractor).
-    "pypdf==6.21.4",
+    "pypdf==7.2.0",
     # Runtime
     "httpx2>=2.12.0,<3.0.0",
     "pydantic>=2.13.4,<3.0.0",
