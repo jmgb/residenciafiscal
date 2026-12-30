@@ -170,7 +170,7 @@ Ajustables por entorno sin tocar código: `BACKUP_R2_BUCKET`,
 `BACKUP_FRESHNESS_MAX_AGE_HOURS` (30) y las rutas `BACKUP_*_ENV_FILE`.
 
 **Clave R2 (desde el 2026-10-30).** Las `R2_*` de `~/residenciafiscal/.env` en
-`alfredo` (`158.220.112.17`) son el account token de Cloudflare
+`alfredo` son el account token de Cloudflare
 `r2-alfredo-residenciafiscal`: "Workers R2 Storage Bucket Item Write" solo en
 `residenciafiscal-backup` y con filtro de IP de `alfredo`. No puede listar ni crear
 buckets, cambiar su configuración ni tocar los de otras apps; la antigua clave
@@ -227,8 +227,9 @@ el instalador; si no, el VPS sigue ejecutando la versión anterior sin decir nad
 > comprobar que no llevan ediciones locales:
 >
 > ```bash
-> ssh alfredo 'cd residenciafiscal && tar czf /tmp/pre-reset.tar.gz scripts/ &&
->   git fetch origin && git reset --hard origin/main'
+> # En el VPS
+> cd residenciafiscal && tar czf /tmp/pre-reset.tar.gz scripts/ &&
+>   git fetch origin && git reset --hard origin/main
 > ```
 
 Desde entonces los despliegues son un `git pull` normal; tras cambiar una unit

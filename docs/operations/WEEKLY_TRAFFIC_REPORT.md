@@ -225,9 +225,9 @@ bash scripts/agentic/weekly_ga4_telegram_runner.sh --dry-run --date 2026-08-03
 bash scripts/agentic/install-weekly-ga4-telegram-timer.sh
 
 # Estado y ejecución manual (en el VPS alfredo, donde vive la unidad)
-ssh alfredo-admin systemctl list-timers residenciafiscal-weekly-ga4-telegram.timer
-ssh alfredo-admin sudo -n systemctl start residenciafiscal-weekly-ga4-telegram.service
-ssh alfredo-admin sudo -n journalctl -u residenciafiscal-weekly-ga4-telegram.service -n 50 --no-pager
+systemctl list-timers residenciafiscal-weekly-ga4-telegram.timer
+sudo -n systemctl start residenciafiscal-weekly-ga4-telegram.service
+sudo -n journalctl -u residenciafiscal-weekly-ga4-telegram.service -n 50 --no-pager
 ```
 
 Para silenciar el informe sin desinstalar nada, `WEEKLY_GA4_TELEGRAM_ENABLED=false`

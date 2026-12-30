@@ -5,7 +5,6 @@
 # Se ejecuta EN EL VPS `alfredo` y necesita sudo, porque desde el 2026-08-11 las
 # units son de sistema y no de usuario:
 #
-#   ssh alfredo
 #   bash /home/ubuntu/residenciafiscal/scripts/agentic/install-weekly-ga4-telegram-timer.sh
 #
 # Por qué cambió: mientras vivían en el portátil como units de usuario, un lunes
