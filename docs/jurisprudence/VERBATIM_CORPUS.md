@@ -167,6 +167,13 @@ resoluciones oficiales descargadas por el propio pipeline, pypdf solo corre en
 procesos batch offline y no hay ningún endpoint de subida (la API y el runtime
 del chat no importan pypdf).
 
+**Decisión del 2026-12-30: seguir en 6.21.4.** pypdf 7.2.0 corrige un agotamiento
+de memoria con PDF manipulados (GHSA-vxwm-8m4v-3m2w, alertas Dependabot 98 y 99),
+pero cambia 102 de las 1.312 páginas, en 54 de los 106 documentos: elimina 143
+espacios dobles, sin alterar ninguna palabra. Las alertas se descartaron como
+riesgo asumido y el PR #90 se cerró. Hay que actualizar, regenerando el corpus,
+antes de aceptar PDF de usuarios o de terceros.
+
 El pin sigue siendo exacto y Dependabot puede proponer actualizaciones de pypdf.
 El gate `make validate-verbatim-corpus`, compartido por CI y `make ci-local`,
 reextrae todos los PDF del manifiesto de rollout (106 documentos, 1.312 páginas
